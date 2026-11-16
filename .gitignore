@@ -1,0 +1,20 @@
+# Python environments and cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Training datasets and experiment output
+data/
+runs/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Keep final model weights (e.g. models/best.pt) available to commit.
