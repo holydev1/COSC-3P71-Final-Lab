@@ -9,7 +9,7 @@ more than a paragraph about how YOLO works.
 Delete these comments and the example text when you're done.
 -->
 
-**Group:** <!-- names -->
+**Group:** <!-- names --> Georgia, Evan, Prince
 **Final model file:** <!-- e.g. redbull_final.pt, and which run it came from -->
 
 ## 1. Model
