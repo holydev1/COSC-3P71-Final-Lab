@@ -55,6 +55,7 @@ SERVO_TOPIC    = "/ros_robot_controller/bus_servo/set_position"
 SERVO_TYPE     = "ros_robot_controller_msgs/msg/ServosPosition"
 
 DRIVE_SPEED       = 0.15    # m/s. Keep it low until everything works.
+ROTATE_SPEED      = 0.15
 PUBLISH_PERIOD_MS = 100     # send /cmd_vel 10 times a second, as in Lab 1
 
 # Bus servos take a position from 0 to 1000 (500 is roughly the middle).
@@ -168,45 +169,141 @@ class StarterApp:
         self.status = tk.Label(self.root, text="rosbridge: connecting...", anchor="w")
         self.status.pack(fill=tk.X, padx=8, pady=4)
 
+        main = tk.Frame(self.root)
+        main.pack(padx=10, pady=4)
+
+        view_side = tk.Frame(main)
+        view_side.grid(row=0, column=0, padx=(0, 16))
+
         # A Canvas, not a Label: a canvas can also draw shapes and text on top
         # of the picture (create_rectangle, create_text, ...).
-        self.view = tk.Canvas(self.root, width=VIEW_W, height=VIEW_H,
+        self.view = tk.Canvas(view_side, width=VIEW_W, height=VIEW_H,
                               bg="black", highlightthickness=0)
         self.view.pack(padx=8)
 
-        controls = tk.Frame(self.root)
-        controls.pack(fill=tk.X, padx=8, pady=8)
+        controls = tk.Frame(main)
+        controls.grid(row=0, column=1, sticky="n")
 
-        # A "hold to drive" button: press sets a velocity, release clears it.
-        forward = tk.Button(controls, text="Forward (hold)", width=14)
-        forward.pack(side=tk.LEFT)
-        forward.bind("<ButtonPress-1>",   lambda e: self.set_drive(lx=DRIVE_SPEED))
-        forward.bind("<ButtonRelease-1>", lambda e: self.set_drive(lx=0.0))
+        function_pad = tk.Frame(controls)
+        function_pad.pack(padx=10, pady=4)
 
-        tk.Button(controls, text="STOP", width=8, command=self.stop).pack(side=tk.LEFT, padx=8)
+        grab_button = tk.Button(function_pad, text="GRAB", width=4, command=self.grab)
+        grab_button.grid(row = 0, column = 0)
+
+        drop_button = tk.Button(function_pad, text="DROP", width=4, command=self.drop)
+        drop_button.grid(row = 0, column = 1)
+
+        control_label = tk.Label(controls, text="Robot manual controls (you can also use WASD + QE and ZX): ", anchor="w")
+        control_label.pack(padx=10, pady=4)
+
+        move_pad = tk.Frame(controls)
+        move_pad.pack(pady=4)
+
+        # hold to drive grid
+        forward_button = tk.Button(move_pad, text="▲", width=4)
+        forward_button.grid(row=0, column=1)
+        forward_button.bind("<ButtonPress-1>",   lambda e: self.set_drive(lx=DRIVE_SPEED))
+        forward_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(lx=0.0))
+
+        left_button = tk.Button(move_pad, text="◀", width=4)
+        left_button.grid(row=1, column=0)
+        left_button.bind("<ButtonPress-1>",   lambda e: self.set_drive(ly=DRIVE_SPEED))
+        left_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(ly=0.0))
+
+        right_button = tk.Button(move_pad, text="▶", width=4)
+        right_button.grid(row=1, column=2)
+        right_button.bind("<ButtonPress-1>",   lambda e: self.set_drive(ly=-DRIVE_SPEED))
+        right_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(lx=0.0))
+
+        back_button = tk.Button(move_pad, text="▼", width=4)
+        back_button.grid(row=2, column=1)
+        back_button.bind("<ButtonPress-1>",   lambda e: self.set_drive(lx=-DRIVE_SPEED))
+        back_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(lx=0.0))
+
+        rotate_l_button = tk.Button(move_pad, text="⟲", width=4)
+        rotate_l_button.grid(row=0, column=0)
+        back_button.bind("<ButtonPress-1>",   lambda e: self.set_drive(az=ROTATE_SPEED))
+        back_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(az=0.0))
+
+        rotate_l_button = tk.Button(move_pad, text="⟳", width=4)
+        rotate_l_button.grid(row=0, column=2)
+        back_button.bind("<ButtonPress-1>",   lambda e: self.set_drive(az=-ROTATE_SPEED))
+        back_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(az=0.0))
+
+        stop_button = tk.Button(move_pad, text="STOP", width=4, command=self.stop)
+        stop_button.grid(row=1, column=1)
 
         # One servo slider. The arm has more servos than this - find out which.
-        tk.Label(controls, text=f"servo {EXAMPLE_SERVO_ID}").pack(side=tk.LEFT, padx=(16, 4))
-        slider = tk.Scale(controls, from_=SERVO_MIN, to=SERVO_MAX, orient=tk.HORIZONTAL, length=220)
-        slider.set(500)
+
         # The command is attached AFTER set(), so opening the window does not
         # move the arm. The slider therefore starts at 500 wherever the servo
         # really is: the GUI does not know the arm's true position.
-        slider.config(command=lambda v: self.set_servo(EXAMPLE_SERVO_ID, int(v)))
-        slider.pack(side=tk.LEFT)
 
-        # TODO (README requirement 2): back, strafe left/right, rotate left/right.
+        slider_grid = tk.Frame(controls)
+        slider_grid.pack(pady=4)
+        
+        tk.Label(slider_grid, text=f"servo {1}").grid(row=0, column=0, padx=(16, 4))
+        slider1 = tk.Scale(slider_grid, from_=SERVO_MIN, to=SERVO_MAX, orient=tk.HORIZONTAL, length=220)
+        slider1.set(500)
+        slider1.config(command=lambda v: self.set_servo(1, int(v)))
+        slider1.grid(row=0, column=1)
+
+        tk.Label(slider_grid, text=f"servo {2}").grid(row=1, column=0, padx=(16, 4))
+        slider2 = tk.Scale(slider_grid, from_=SERVO_MIN, to=SERVO_MAX, orient=tk.HORIZONTAL, length=220)
+        slider2.set(500)
+        slider2.config(command=lambda v: self.set_servo(2, int(v)))
+        slider2.grid(row=1, column=1)
+
+        tk.Label(slider_grid, text=f"servo {3}").grid(row=2, column=0, padx=(16, 4))
+        slider3 = tk.Scale(slider_grid, from_=SERVO_MIN, to=SERVO_MAX, orient=tk.HORIZONTAL, length=220)
+        slider3.set(500)
+        slider3.config(command=lambda v: self.set_servo(3, int(v)))
+        slider3.grid(row=2, column=1)
+
+        tk.Label(slider_grid, text=f"servo {4}").grid(row=3, column=0, padx=(16, 4))
+        slider4 = tk.Scale(slider_grid, from_=SERVO_MIN, to=SERVO_MAX, orient=tk.HORIZONTAL, length=220)
+        slider4.set(500)
+        slider4.config(command=lambda v: self.set_servo(4, int(v)))
+        slider4.grid(row=3, column=1)
+
+        tk.Label(slider_grid, text=f"servo {5}").grid(row=4, column=0, padx=(16, 4))
+        slider5 = tk.Scale(slider_grid, from_=SERVO_MIN, to=SERVO_MAX, orient=tk.HORIZONTAL, length=220)
+        slider5.set(500)
+        slider5.config(command=lambda v: self.set_servo(5, int(v)))
+        slider5.grid(row=4, column=1)
+
+        tk.Label(slider_grid, text=f"servo {6}").grid(row=5, column=0, padx=(16, 4))
+        slider6 = tk.Scale(slider_grid, from_=SERVO_MIN, to=SERVO_MAX, orient=tk.HORIZONTAL, length=220)
+        slider6.set(500)
+        slider6.config(command=lambda v: self.set_servo(6, int(v)))
+        slider6.grid(row=5, column=1)
+
         # TODO (README requirement 3): a control for EVERY arm servo, gripper included.
-        # TODO (README requirement 6): a Grab button and a Drop button.
+        # TODO while grab and drop are running, stop GUI
         # TODO (README requirement 9): make it something you'd want to use.
 
     def bind_keys(self):
         self.root.bind("<KeyPress-w>",   lambda e: self.set_drive(lx=DRIVE_SPEED))
         self.root.bind("<KeyRelease-w>", lambda e: self.set_drive(lx=0.0))
+        self.root.bind("<KeyPress-a>",   lambda e: self.set_drive(ly=DRIVE_SPEED))
+        self.root.bind("<KeyRelease-a>", lambda e: self.set_drive(lx=0.0))
+        self.root.bind("<KeyPress-d>",   lambda e: self.set_drive(ly=-DRIVE_SPEED))
+        self.root.bind("<KeyRelease-d>", lambda e: self.set_drive(lx=0.0))
+        self.root.bind("<KeyPress-s>",   lambda e: self.set_drive(lx=-DRIVE_SPEED))
+        self.root.bind("<KeyRelease-s>", lambda e: self.set_drive(lx=0.0))
+        self.root.bind("<KeyPress-q>",   lambda e: self.set_drive(az=ROTATE_SPEED))
+        self.root.bind("<KeyRelease-q>", lambda e: self.set_drive(az=0.0))
+        self.root.bind("<KeyPress-s>",   lambda e: self.set_drive(lx=-ROTATE_SPEED))
+        self.root.bind("<KeyRelease-s>", lambda e: self.set_drive(lx=0.0))
+        self.root.bind("<KeyPress-z>",   lambda e: self.grab())
+        self.root.bind("<KeyPress-x>",   lambda e: self.drop())
         self.root.bind("<space>",        lambda e: self.stop())
-        # TODO (README requirements 5 and 7): the rest of the keyboard.
-        # Heads-up: HOLDING a key makes Windows send the key-press event over
-        # and over (auto-repeat), not once.
+    
+    def grab(self):
+        pass
+
+    def drop(self):
+        pass
 
     # -- robot commands ------------------------------------------------------
     def set_drive(self, lx=None, ly=None, az=None):
