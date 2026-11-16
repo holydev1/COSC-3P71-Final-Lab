@@ -84,6 +84,47 @@ def play(ws, sequence):
 #   - How do you stop the arm if something goes wrong halfway?
 #   - This file blocks with time.sleep(). What would that do inside a GUI?
 
+    # ID 1 = base
+    # ID 2 = Lower arm joint (shoulder)
+    # ID 3 = Middle arm joint (elbow)
+    # ID 4 = Upper arm join (forearm)
+    # ID 5 = Wrist rotation
+    # ID 10 = Gripper / claw
+
+# tilts arm downward toward can
+def tiltArm(ws):
+    TILT_SEQUENCE =  [
+    {"positions": {2: 500}, "duration": 1.0, "pause": 0.3},
+
+    play(ws, TILT_SEQUENCE)
+]
+
+# pinches gripper to grab can
+def grab():
+    # close pincher
+    GRAB_SEQUENCE = [
+        {"positions": {10, 300}, "duration": 1.0, "pause": 0.3}
+]
+
+# lifts can
+def lift():
+    LIFT_SEQUENCE = [
+        {"positions": {2, 500}, "duraction": 1.0, "pause": 0.3}
+    ]
+
+
+# sets can back down
+def drop():
+    DROP_SEQUENCE = [
+        {"positions": {2, 0}, "duraction": 3.0, "pause": 0.3}
+    ]
+
+# rotates can and sets on side
+def rotate():
+    ROTATE_SEQUENCE = [
+        {"positions": {5, 180}, "duration": 3.0, "pause": 0.3}
+    ]
+
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
@@ -94,11 +135,19 @@ def main():
     args = ap.parse_args()
 
     ws = connect()
+
     try:
         if args.servo is not None and args.pos is not None:
             move_servos(ws, {args.servo: args.pos}, args.time)
             time.sleep(args.time)
         else:
+            # check if can is in range of robot
+            if can_dist < arm_length
+                # stop the robot
+                gui_starter.stop
+                # tilt arm down to can
+                tiltArm(ws)
+            
             play(ws, EXAMPLE_SEQUENCE)
     finally:
         ws.close()
