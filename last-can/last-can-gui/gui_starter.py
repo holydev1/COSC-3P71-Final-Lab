@@ -55,7 +55,7 @@ SERVO_TOPIC    = "/ros_robot_controller/bus_servo/set_position"
 SERVO_TYPE     = "ros_robot_controller_msgs/msg/ServosPosition"
 
 DRIVE_SPEED       = 0.15    # m/s. Keep it low until everything works.
-ROTATE_SPEED      = 0.15
+ROTATE_SPEED      = 1
 PUBLISH_PERIOD_MS = 100     # send /cmd_vel 10 times a second, as in Lab 1
 
 # Bus servos take a position from 0 to 1000 (500 is roughly the middle).
@@ -213,7 +213,7 @@ class StarterApp:
         right_button = tk.Button(move_pad, text="▶", width=4)
         right_button.grid(row=1, column=2)
         right_button.bind("<ButtonPress-1>",   lambda e: self.set_drive(ly=-DRIVE_SPEED))
-        right_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(lx=0.0))
+        right_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(ly=0.0))
 
         back_button = tk.Button(move_pad, text="▼", width=4)
         back_button.grid(row=2, column=1)
@@ -222,13 +222,13 @@ class StarterApp:
 
         rotate_l_button = tk.Button(move_pad, text="⟲", width=4)
         rotate_l_button.grid(row=0, column=0)
-        back_button.bind("<ButtonPress-1>",   lambda e: self.set_drive(az=ROTATE_SPEED))
-        back_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(az=0.0))
+        rotate_l_button.bind("<ButtonPress-1>",   lambda e: self.set_drive(az=ROTATE_SPEED))
+        rotate_l_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(az=0.0))
 
         rotate_l_button = tk.Button(move_pad, text="⟳", width=4)
         rotate_l_button.grid(row=0, column=2)
-        back_button.bind("<ButtonPress-1>",   lambda e: self.set_drive(az=-ROTATE_SPEED))
-        back_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(az=0.0))
+        rotate_l_button.bind("<ButtonPress-1>",   lambda e: self.set_drive(az=-ROTATE_SPEED))
+        rotate_l_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(az=0.0))
 
         stop_button = tk.Button(move_pad, text="STOP", width=4, command=self.stop)
         stop_button.grid(row=1, column=1)
@@ -242,40 +242,40 @@ class StarterApp:
         slider_grid = tk.Frame(controls)
         slider_grid.pack(pady=4)
         
-        tk.Label(slider_grid, text=f"servo {1}").grid(row=0, column=0, padx=(16, 4))
-        slider1 = tk.Scale(slider_grid, from_=SERVO_MIN, to=SERVO_MAX, orient=tk.HORIZONTAL, length=220)
+        tk.Label(slider_grid, text=f"Rotate base").grid(row=0, column=0, padx=(16, 4))
+        slider1 = tk.Scale(slider_grid, from_=SERVO_MAX, to=SERVO_MIN, orient=tk.HORIZONTAL, length=220)
         slider1.set(500)
         slider1.config(command=lambda v: self.set_servo(1, int(v)))
         slider1.grid(row=0, column=1)
 
-        tk.Label(slider_grid, text=f"servo {2}").grid(row=1, column=0, padx=(16, 4))
-        slider2 = tk.Scale(slider_grid, from_=SERVO_MIN, to=SERVO_MAX, orient=tk.HORIZONTAL, length=220)
-        slider2.set(500)
+        tk.Label(slider_grid, text=f"Base arm 1").grid(row=1, column=0, padx=(16, 4))
+        slider2 = tk.Scale(slider_grid, from_= SERVO_MIN, to=SERVO_MAX, orient=tk.HORIZONTAL, length=220)
+        slider2.set(750)
         slider2.config(command=lambda v: self.set_servo(2, int(v)))
         slider2.grid(row=1, column=1)
 
-        tk.Label(slider_grid, text=f"servo {3}").grid(row=2, column=0, padx=(16, 4))
+        tk.Label(slider_grid, text=f"Middle arm 2").grid(row=2, column=0, padx=(16, 4))
         slider3 = tk.Scale(slider_grid, from_=SERVO_MIN, to=SERVO_MAX, orient=tk.HORIZONTAL, length=220)
         slider3.set(500)
         slider3.config(command=lambda v: self.set_servo(3, int(v)))
         slider3.grid(row=2, column=1)
 
-        tk.Label(slider_grid, text=f"servo {4}").grid(row=3, column=0, padx=(16, 4))
+        tk.Label(slider_grid, text=f"Grabber vertical").grid(row=3, column=0, padx=(16, 4))
         slider4 = tk.Scale(slider_grid, from_=SERVO_MIN, to=SERVO_MAX, orient=tk.HORIZONTAL, length=220)
         slider4.set(500)
         slider4.config(command=lambda v: self.set_servo(4, int(v)))
         slider4.grid(row=3, column=1)
 
-        tk.Label(slider_grid, text=f"servo {5}").grid(row=4, column=0, padx=(16, 4))
+        tk.Label(slider_grid, text=f"Rotate grabber").grid(row=4, column=0, padx=(16, 4))
         slider5 = tk.Scale(slider_grid, from_=SERVO_MIN, to=SERVO_MAX, orient=tk.HORIZONTAL, length=220)
         slider5.set(500)
         slider5.config(command=lambda v: self.set_servo(5, int(v)))
         slider5.grid(row=4, column=1)
 
-        tk.Label(slider_grid, text=f"servo {6}").grid(row=5, column=0, padx=(16, 4))
+        tk.Label(slider_grid, text=f"Grabber").grid(row=5, column=0, padx=(16, 4))
         slider6 = tk.Scale(slider_grid, from_=SERVO_MIN, to=SERVO_MAX, orient=tk.HORIZONTAL, length=220)
         slider6.set(500)
-        slider6.config(command=lambda v: self.set_servo(6, int(v)))
+        slider6.config(command=lambda v: self.set_servo(10, int(v)))
         slider6.grid(row=5, column=1)
 
         # TODO (README requirement 3): a control for EVERY arm servo, gripper included.
