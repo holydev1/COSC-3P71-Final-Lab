@@ -6,7 +6,7 @@ __pycache__/
 
 # Training datasets and experiment output
 data/
-runs/
+
 
 # Local secrets
 .env
