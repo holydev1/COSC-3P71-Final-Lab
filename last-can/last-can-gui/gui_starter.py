@@ -31,6 +31,7 @@ import threading
 import time
 import tkinter as tk
 import urllib.request
+from ultralytics import YOLO
 
 try:
     import websocket                    # from the websocket-client package
@@ -175,11 +176,16 @@ class StarterApp:
         view_side = tk.Frame(main)
         view_side.grid(row=0, column=0, padx=(0, 16))
 
+        self.model = YOLO("C:\\Users\\er22pv\\Downloads\\last-can-main\\best.pt")
+
         # A Canvas, not a Label: a canvas can also draw shapes and text on top
         # of the picture (create_rectangle, create_text, ...).
         self.view = tk.Canvas(view_side, width=VIEW_W, height=VIEW_H,
-                              bg="black", highlightthickness=0)
-        self.view.pack(padx=8)
+                              bg="black", highlightthickness=0, bd=0)
+        self.view.pack(padx=8, anchor=tk.NW)
+
+        self.count_label = tk.Label(view_side, text="redbull count: 0")
+        self.count_label.pack(pady=4)
 
         controls = tk.Frame(main)
         controls.grid(row=0, column=1, sticky="n")
@@ -187,11 +193,13 @@ class StarterApp:
         function_pad = tk.Frame(controls)
         function_pad.pack(padx=10, pady=4)
 
-        grab_button = tk.Button(function_pad, text="GRAB", width=4, command=self.grab)
+        grab_button = tk.Button(function_pad, text="GRAB", width=8, height=3, command=self.grab)
         grab_button.grid(row = 0, column = 0)
 
-        drop_button = tk.Button(function_pad, text="DROP", width=4, command=self.drop)
-        drop_button.grid(row = 0, column = 1)
+        function_pad.grid_columnconfigure(1, minsize=25)
+
+        drop_button = tk.Button(function_pad, text="DROP", width=8, height=3, command=self.drop)
+        drop_button.grid(row = 0, column = 2)
 
         control_label = tk.Label(controls, text="Robot manual controls (you can also use WASD + QE and ZX): ", anchor="w")
         control_label.pack(padx=10, pady=4)
@@ -200,37 +208,37 @@ class StarterApp:
         move_pad.pack(pady=4)
 
         # hold to drive grid
-        forward_button = tk.Button(move_pad, text="▲", width=4)
+        forward_button = tk.Button(move_pad, text="▲", width=8, height=2)
         forward_button.grid(row=0, column=1)
         forward_button.bind("<ButtonPress-1>",   lambda e: self.set_drive(lx=DRIVE_SPEED))
         forward_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(lx=0.0))
 
-        left_button = tk.Button(move_pad, text="◀", width=4)
+        left_button = tk.Button(move_pad, text="◀", width=8, height=2)
         left_button.grid(row=1, column=0)
         left_button.bind("<ButtonPress-1>",   lambda e: self.set_drive(ly=DRIVE_SPEED))
         left_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(ly=0.0))
 
-        right_button = tk.Button(move_pad, text="▶", width=4)
+        right_button = tk.Button(move_pad, text="▶", width=8, height=2)
         right_button.grid(row=1, column=2)
         right_button.bind("<ButtonPress-1>",   lambda e: self.set_drive(ly=-DRIVE_SPEED))
         right_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(ly=0.0))
 
-        back_button = tk.Button(move_pad, text="▼", width=4)
+        back_button = tk.Button(move_pad, text="▼", width=8, height=2)
         back_button.grid(row=2, column=1)
         back_button.bind("<ButtonPress-1>",   lambda e: self.set_drive(lx=-DRIVE_SPEED))
         back_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(lx=0.0))
 
-        rotate_l_button = tk.Button(move_pad, text="⟲", width=4)
+        rotate_l_button = tk.Button(move_pad, text="⟲", width=8, height=2)
         rotate_l_button.grid(row=0, column=0)
         rotate_l_button.bind("<ButtonPress-1>",   lambda e: self.set_drive(az=ROTATE_SPEED))
         rotate_l_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(az=0.0))
 
-        rotate_l_button = tk.Button(move_pad, text="⟳", width=4)
+        rotate_l_button = tk.Button(move_pad, text="⟳", width=8, height=2)
         rotate_l_button.grid(row=0, column=2)
         rotate_l_button.bind("<ButtonPress-1>",   lambda e: self.set_drive(az=-ROTATE_SPEED))
         rotate_l_button.bind("<ButtonRelease-1>", lambda e: self.set_drive(az=0.0))
 
-        stop_button = tk.Button(move_pad, text="STOP", width=4, command=self.stop)
+        stop_button = tk.Button(move_pad, text="STOP", width=8, height=2, command=self.stop)
         stop_button.grid(row=1, column=1)
 
         # One servo slider. The arm has more servos than this - find out which.
@@ -248,13 +256,13 @@ class StarterApp:
         slider1.config(command=lambda v: self.set_servo(1, int(v)))
         slider1.grid(row=0, column=1)
 
-        tk.Label(slider_grid, text=f"Base arm 1").grid(row=1, column=0, padx=(16, 4))
+        tk.Label(slider_grid, text=f"Arm joint 1").grid(row=1, column=0, padx=(16, 4))
         slider2 = tk.Scale(slider_grid, from_= SERVO_MIN, to=SERVO_MAX, orient=tk.HORIZONTAL, length=220)
-        slider2.set(750)
+        slider2.set(500)
         slider2.config(command=lambda v: self.set_servo(2, int(v)))
         slider2.grid(row=1, column=1)
 
-        tk.Label(slider_grid, text=f"Middle arm 2").grid(row=2, column=0, padx=(16, 4))
+        tk.Label(slider_grid, text=f"Arm joint 2").grid(row=2, column=0, padx=(16, 4))
         slider3 = tk.Scale(slider_grid, from_=SERVO_MIN, to=SERVO_MAX, orient=tk.HORIZONTAL, length=220)
         slider3.set(500)
         slider3.config(command=lambda v: self.set_servo(3, int(v)))
@@ -272,13 +280,13 @@ class StarterApp:
         slider5.config(command=lambda v: self.set_servo(5, int(v)))
         slider5.grid(row=4, column=1)
 
-        tk.Label(slider_grid, text=f"Grabber").grid(row=5, column=0, padx=(16, 4))
+        tk.Label(slider_grid, text=f"Grabber grabbing").grid(row=5, column=0, padx=(16, 4))
         slider6 = tk.Scale(slider_grid, from_=SERVO_MIN, to=SERVO_MAX, orient=tk.HORIZONTAL, length=220)
         slider6.set(500)
         slider6.config(command=lambda v: self.set_servo(10, int(v)))
         slider6.grid(row=5, column=1)
+        
 
-        # TODO (README requirement 3): a control for EVERY arm servo, gripper included.
         # TODO while grab and drop are running, stop GUI
         # TODO (README requirement 9): make it something you'd want to use.
 
@@ -324,7 +332,7 @@ class StarterApp:
             "angular": {"x": 0.0, "y": 0.0, "z": self.az},
         })
 
-    def set_servo(self, servo_id, position, duration=0.2):
+    def set_servo(self, servo_id, position, duration=2):
         """Move one bus servo. `duration` is how long (seconds) the servo takes
         to get there: small = fast and violent, large = slow and gentle."""
         position = max(SERVO_MIN, min(SERVO_MAX, int(position)))
@@ -364,17 +372,35 @@ class StarterApp:
         if not self.running:
             return
         frame, self.latest_frame = self.latest_frame, None
+        rb_count = 0
         if frame is not None:
             # The frame is shrunk to fit the view. Anything you later draw on
             # top that was measured in CAMERA pixels has to be scaled the same way.
+            self.view.config(width=VIEW_W, height=VIEW_H)
             shown = frame.copy()
             shown.thumbnail((VIEW_W, VIEW_H))
             self._photo = ImageTk.PhotoImage(shown)
             self.view.delete("all")
-            self.view.create_image(VIEW_W // 2, VIEW_H // 2, image=self._photo)
-            # TODO (README requirement 1): run your detector and draw its boxes.
-            # Think about WHERE the model runs: a slow model called right here
-            # would freeze the whole window.
+            self.view.create_image(0, 0, anchor=tk.NW, image=self._photo)
+
+            results = self.model(shown, conf=0.15, verbose=False)
+
+            for result in results:
+                for box in result.boxes:
+                    rb_count += 1
+                    x1, y1, x2, y2 = box.xyxy[0].tolist()
+                    label = self.model.names[int(box.cls[0])]
+                    conf = float(box.conf[0])
+
+                    self.view.create_rectangle(x1, y1, x2, y2, outline="#00FF00", width=2)
+                    self.view.create_text(
+                        x1, max(y1 - 5, 15),  # Keeps label from going off the top edge
+                        text=f"{label} {conf:.2f}",
+                        fill="#00FF00",
+                        anchor=tk.SW,
+                        font=("Arial", 10, "bold")
+                    )
+        self.count_label.config(text= f"redbull count: {rb_count}")
         self.root.after(33, self.refresh_camera)
 
     def quit(self):
