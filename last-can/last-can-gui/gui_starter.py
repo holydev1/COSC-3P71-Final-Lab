@@ -32,6 +32,7 @@ import time
 import tkinter as tk
 import urllib.request
 from ultralytics import YOLO
+from arm_pose_example  import connect, lift, tilt, rotate, grab, drop
 
 try:
     import websocket                    # from the websocket-client package
@@ -73,7 +74,7 @@ class RosbridgeClient:
 
     def __init__(self, ip, port):
         self.url = f"ws://{ip}:{port}"
-        self.ws = None
+        self.ws = connect()
         self.connected = False
         self._lock = threading.Lock()
 
@@ -176,7 +177,7 @@ class StarterApp:
         view_side = tk.Frame(main)
         view_side.grid(row=0, column=0, padx=(0, 16))
 
-        self.model = YOLO("C:\\Users\\er22pv\\Downloads\\last-can-main\\best.pt")
+        self.model = YOLO("C:\\Users\\vx24nw.CAMPUS\\3p71\\Final\\COSC-3P71-Final-Lab\\last-can\\last-can-eyes\\runs\\cans\\cans_v1\\weights\\best.pt")
 
         # A Canvas, not a Label: a canvas can also draw shapes and text on top
         # of the picture (create_rectangle, create_text, ...).
@@ -193,13 +194,26 @@ class StarterApp:
         function_pad = tk.Frame(controls)
         function_pad.pack(padx=10, pady=4)
 
-        grab_button = tk.Button(function_pad, text="GRAB", width=8, height=3, command=self.grab)
-        grab_button.grid(row = 0, column = 0)
+        
 
         function_pad.grid_columnconfigure(1, minsize=25)
 
-        drop_button = tk.Button(function_pad, text="DROP", width=8, height=3, command=self.drop)
-        drop_button.grid(row = 0, column = 2)
+        start_button = tk.Button(function_pad, text="START", width=8, height=3, command=tilt)
+        start_button.grid(row = 0, column = 0)
+        
+        grab_button = tk.Button(function_pad, text="GRAB", width=8, height=3, command=grab)
+        grab_button.grid(row = 0, column = 1)
+
+        lift_button = tk.Button(function_pad, text="LIFT", width=8, height=3, command=lift)
+        lift_button.grid(row = 0, column = 2)
+
+
+        rotate_button = tk.Button(function_pad, text="ROTATE", width=8, height=3, command=rotate)
+        rotate_button.grid(row = 0, column = 3)
+
+
+        drop_button = tk.Button(function_pad, text="DROP", width=8, height=3, command=drop)
+        drop_button.grid(row = 0, column = 4)
 
         control_label = tk.Label(controls, text="Robot manual controls (you can also use WASD + QE and ZX): ", anchor="w")
         control_label.pack(padx=10, pady=4)
