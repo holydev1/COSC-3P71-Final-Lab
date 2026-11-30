@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 COSC 3P71 - Final Lab, Part 1: GUI starter.
-
+Names : Georgia, Evan, Prince
 A deliberately tiny teleop window for the JetRover. It runs on the LAB PC and
 talks to the robot over Wi-Fi, the same way your Lab 1 GUI talked to the
 TurboPi:
